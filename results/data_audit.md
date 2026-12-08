@@ -2,14 +2,13 @@
 
 ## Dataset Overview
 - **Source**: NASA Exoplanet Archive - Kepler Objects of Interest (KOI) Cumulative Table
-- **Download Date**: 2026-12-07
-- **Source URL / Query**: `https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+*+from+cumulative&format=csv`
 - **Total Rows**: 9564
 - **Total Columns**: 153
 - **Total Missing Cell Values**: 285293
 - **Duplicate Rows**: 0
 - **Unique Stars (`kepid`)**: 8214
 - **Rows per Star**: Min = 1, Mean = 1.16, Max = 7
+- **Filtered set: 7587 rows, 6641 unique stars**
 
 ## Target Variable Breakdown (`koi_disposition`)
 
@@ -20,11 +19,61 @@
 | **CONFIRMED** | 2748/9564 | 28.73% |
 | **CANDIDATE** | 1977/9564 | 20.67% |
 
-### Main Experiment Binary Target (7587 rows: CONFIRMED vs FALSE POSITIVE)
+### Filtered Dataset (7587 rows: CONFIRMED vs FALSE POSITIVE)
 | Disposition | Count (k/n) | Percentage |
 | :--- | :--- | :--- |
 | **FALSE POSITIVE** | 4839/7587 | 63.78% |
 | **CONFIRMED** | 2748/7587 | 36.22% |
+
+## Missing Values per MAIN Feature (46 features)
+| Feature | Missing Count | Missing Percentage |
+| :--- | :--- | :--- |
+| koi_gmag | 41 | 0.43% |
+| koi_rmag | 9 | 0.09% |
+| koi_imag | 154 | 1.61% |
+| koi_zmag | 613 | 6.41% |
+| koi_jmag | 25 | 0.26% |
+| koi_hmag | 25 | 0.26% |
+| koi_kmag | 25 | 0.26% |
+| koi_kepmag | 1 | 0.01% |
+| koi_count | 0 | 0.00% |
+| koi_num_transits | 1142 | 11.94% |
+| koi_max_sngle_ev | 1142 | 11.94% |
+| koi_max_mult_ev | 1142 | 11.94% |
+| koi_bin_oedp_sig | 1510 | 15.79% |
+| koi_ldm_coeff2 | 363 | 3.80% |
+| koi_ldm_coeff1 | 363 | 3.80% |
+| koi_model_snr | 363 | 3.80% |
+| koi_prad | 363 | 3.80% |
+| koi_sma | 363 | 3.80% |
+| koi_impact | 363 | 3.80% |
+| koi_duration | 0 | 0.00% |
+| koi_depth | 363 | 3.80% |
+| koi_period | 0 | 0.00% |
+| koi_ror | 363 | 3.80% |
+| koi_dor | 363 | 3.80% |
+| koi_incl | 364 | 3.81% |
+| koi_teq | 363 | 3.80% |
+| koi_steff | 363 | 3.80% |
+| koi_slogg | 363 | 3.80% |
+| koi_smet | 386 | 4.04% |
+| koi_srad | 363 | 3.80% |
+| koi_smass | 363 | 3.80% |
+| koi_fwm_stat_sig | 1076 | 11.25% |
+| koi_fwm_sra | 506 | 5.29% |
+| koi_fwm_sdec | 506 | 5.29% |
+| koi_fwm_srao | 455 | 4.76% |
+| koi_fwm_sdeco | 455 | 4.76% |
+| koi_fwm_prao | 830 | 8.68% |
+| koi_fwm_pdeco | 817 | 8.54% |
+| koi_dicco_mra | 599 | 6.26% |
+| koi_dicco_mdec | 599 | 6.26% |
+| koi_dicco_msky | 599 | 6.26% |
+| koi_dikco_mra | 570 | 5.96% |
+| koi_dikco_mdec | 570 | 5.96% |
+| koi_dikco_msky | 570 | 5.96% |
+| koi_insol | 321 | 3.36% |
+| koi_srho | 321 | 3.36% |
 
 ## Column Inventory (153 columns)
 ```
