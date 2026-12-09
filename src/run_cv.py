@@ -72,7 +72,6 @@ def run_cv():
                 'mean_roc_auc': mean_roc,
                 'std_roc_auc': std_roc
             }
-            # Add parameters converted to string/numeric for CSV representation
             for pk, pv in p.items():
                 res_entry[pk] = pv if pv is not None else 'None'
             cv_search_rows.append(res_entry)
@@ -102,8 +101,45 @@ def run_cv():
     with open('results/best_params.json', 'w') as f:
         json.dump(best_params, f, indent=2)
 
-    # Evaluate best models per fold + Save cv_results.csv
+    # Evaluate all models per fold (including Dummy) + Save cv_results.csv
     cv_results_rows = []
+
+    # 1. Dummy Baseline
+    dummy = DummyClassifier(strategy='most_frequent')
+    for fold_data in splits['cv_folds']:
+        fold_idx = fold_data['fold']
+        tr_idx = fold_data['train_indices']
+        val_idx = fold_data['val_indices']
+
+        X_tr_fold, y_tr_fold = X_tr.iloc[tr_idx], y_tr.iloc[tr_idx]
+        X_val_fold, y_val_fold = X_tr.iloc[val_idx], y_tr.iloc[val_idx]
+
+        dummy.fit(X_tr_fold, y_tr_fold)
+        y_prob = dummy.predict_proba(X_val_fold)[:, 1]
+        y_pred = dummy.predict(X_val_fold)
+
+        pr_auc = float(average_precision_score(y_val_fold, y_prob))
+        roc_auc = float(roc_auc_score(y_val_fold, y_prob))
+        precision = float(precision_score(y_val_fold, y_pred, zero_division=0))
+        recall = float(recall_score(y_val_fold, y_pred, zero_division=0))
+        f1 = float(f1_score(y_val_fold, y_pred, zero_division=0))
+        tn, fp, fn, tp = confusion_matrix(y_val_fold, y_pred, labels=[0, 1]).ravel()
+
+        cv_results_rows.append({
+            'model': 'dummy',
+            'fold': fold_idx,
+            'pr_auc': pr_auc,
+            'roc_auc': roc_auc,
+            'precision': precision,
+            'recall': recall,
+            'f1': f1,
+            'tp': int(tp),
+            'fp': int(fp),
+            'fn': int(fn),
+            'tn': int(tn)
+        })
+
+    # 2. Main Models (LR, RF, XGB)
     for name, p in best_params.items():
         for fold_data in splits['cv_folds']:
             fold_idx = fold_data['fold']
@@ -121,10 +157,10 @@ def run_cv():
 
             pr_auc = float(average_precision_score(y_val_fold, y_prob))
             roc_auc = float(roc_auc_score(y_val_fold, y_prob))
-            precision = float(precision_score(y_val_fold, y_pred))
-            recall = float(recall_score(y_val_fold, y_pred))
-            f1 = float(f1_score(y_val_fold, y_pred))
-            tn, fp, fn, tp = confusion_matrix(y_val_fold, y_pred).ravel()
+            precision = float(precision_score(y_val_fold, y_pred, zero_division=0))
+            recall = float(recall_score(y_val_fold, y_pred, zero_division=0))
+            f1 = float(f1_score(y_val_fold, y_pred, zero_division=0))
+            tn, fp, fn, tp = confusion_matrix(y_val_fold, y_pred, labels=[0, 1]).ravel()
 
             if pr_auc >= 0.99 or roc_auc >= 0.99:
                 print(f"WARNING: Model {name} fold {fold_idx} PR-AUC ({pr_auc:.4f}) or ROC-AUC ({roc_auc:.4f}) >= 0.99.")
@@ -146,12 +182,19 @@ def run_cv():
     cv_results_df = pd.DataFrame(cv_results_rows)
     cv_results_df.to_csv('results/cv_results.csv', index=False)
 
+    # Save results/cv_summary.csv
+    summary_df = cv_results_df.groupby('model')[['pr_auc', 'roc_auc', 'precision', 'recall', 'f1']].agg(['mean', 'std'])
+
+    # Flatten MultiIndex columns for clean CSV format
+    summary_csv_df = summary_df.copy()
+    summary_csv_df.columns = [f"{col}_{stat}" for col, stat in summary_csv_df.columns]
+    summary_csv_df.reset_index().to_csv('results/cv_summary.csv', index=False)
+
     print("=== BEST PARAMS ===")
     with open('results/best_params.json', 'r') as f:
         print(f.read())
 
     print("\n=== CV RESULTS MEAN AND STD TABLE ===")
-    summary_df = cv_results_df.groupby('model')[['pr_auc', 'roc_auc', 'precision', 'recall', 'f1']].agg(['mean', 'std'])
     print(summary_df.to_string())
 
 if __name__ == '__main__':
