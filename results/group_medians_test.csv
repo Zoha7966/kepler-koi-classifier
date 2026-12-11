@@ -1,0 +1,5 @@
+error_type,koi_model_snr_median,koi_model_snr_count,koi_prad_median,koi_prad_count,koi_depth_median,koi_depth_count,koi_period_median,koi_period_count,koi_max_mult_ev_median,koi_max_mult_ev_count,koi_dikco_msky_median,koi_dikco_msky_count,koi_count_median,koi_count_count
+FP,59.5,17/19,4.19,17/19,933.5,17/19,8.80854183,19/19,48.45203,19/19,0.2375,18/19,1.0,19/19
+FN,25.0,18/18,1.9849999999999999,18/18,367.3,18/18,9.673417455,18/18,22.479414,15/18,0.443,15/18,1.0,18/18
+Correct_TN,32.6,900/950,10.5,900/950,509.4,900/950,4.327400486,950/950,21.570005,805/950,1.72,841/950,1.0,950/950
+Correct_TP,28.7,532/532,2.175,532/532,458.55,532/532,10.67243277,532/532,25.281435000000002,532/532,0.33,532/532,2.0,532/532
