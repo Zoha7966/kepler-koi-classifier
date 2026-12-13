@@ -12,7 +12,8 @@ EXPECTED_FILES = [
     "errors_test.csv",
 ]
 PAGES = ["Overview", "Data and leakage audit", "Model comparison", "Test set detail",
-         "Leakage experiment", "Ablations and importance", "Error analysis", "Limitations"]
+         "Leakage experiment", "Ablations and importance", "Error analysis", "Limitations",
+         "Try the model (demo)"]
 
 
 def path(name):
@@ -103,12 +104,98 @@ def main():
         if e is not None:
             st.caption(f"{len(e)} test errors")
             st.dataframe(e[["kepoi_name", "error_type", "prob"]])
-    else:
+    elif page == "Limitations":
         st.markdown("\n".join(["- Labels come from NASA's own vetting process.",
                                "- Kepler data only; small dataset; no light-curve modelling.",
                                "- One test split.",
                                "- Scores are high partly because features are close to NASA's vetting.",
                                "- Hyperparameters were chosen on the reported CV folds (CV slightly optimistic)."]))
+    elif page == "Try the model (demo)":
+        demo_page(st)
+
+
+def demo_page(st):
+    import json
+    import numpy as np
+
+    st.subheader("Try the model (demo)")
+
+    te = read_csv(st, "test_results.csv")
+    if te is not None and "xgb" in te["model"].values:
+        pr_auc = te[te.model == "xgb"].iloc[0]["pr_auc"]
+        st.write(f"Model: XGBoost (Test PR-AUC: {pr_auc:.4f})")
+    else:
+        st.write("Model: XGBoost")
+
+    st.write("Enter feature values below (leave blank to use training set median):")
+
+    demo_fields = [
+        ("koi_period", "days"),
+        ("koi_duration", "hours"),
+        ("koi_depth", "ppm"),
+        ("koi_prad", "Earth radii"),
+        ("koi_impact", "dimensionless"),
+        ("koi_model_snr", "dimensionless"),
+        ("koi_steff", "K"),
+        ("koi_srad", "solar radii"),
+    ]
+
+    input_data = {}
+    has_error = False
+
+    cols = st.columns(2)
+    for idx, (feat, unit) in enumerate(demo_fields):
+        col = cols[idx % 2]
+        with col:
+            val_str = st.text_input(feat, value="", key=feat)
+            st.caption(f"Unit: {unit}")
+            val_str = val_str.strip()
+            if val_str:
+                try:
+                    val_float = float(val_str)
+                    input_data[feat] = val_float
+                except ValueError:
+                    st.error(f"Invalid non-numeric input for {feat}: '{val_str}'")
+                    has_error = True
+
+    model_path = os.path.join("models", "xgb_final.joblib")
+    meta_path = os.path.join("models", "xgb_final_meta.json")
+
+    if not os.path.exists(model_path):
+        st.warning(f"Missing model file: {model_path}")
+        return
+
+    if not os.path.exists(meta_path):
+        st.warning(f"Missing metadata file: {meta_path}")
+        return
+
+    with open(meta_path, "r", encoding="utf-8") as f:
+        meta = json.load(f)
+    all_features = meta.get("main_features", [])
+
+    n_filled = len(input_data)
+    st.write(f"Filled features: {n_filled}/{len(all_features)}")
+
+    if n_filled < 4:
+        st.warning("most features are missing and filled with training medians; the score is unreliable")
+
+    if has_error:
+        return
+
+    # Banner ALWAYS above the result
+    st.warning("Model score only. NOT a discovery and NOT a validated planet. The model was trained on NASA's labels and the demo uses only a few of its 46 features.")
+
+    # Build 1-row DataFrame with all 46 features in order
+    row_dict = {col: [input_data.get(col, np.nan)] for col in all_features}
+    df_input = pd.DataFrame(row_dict)
+
+    import joblib
+    try:
+        model = joblib.load(model_path)
+        prob = model.predict_proba(df_input)[0, 1]
+        st.subheader(f"Model score for CONFIRMED: {prob:.2f}")
+    except Exception as err:
+        st.error(f"Failed to load or predict with model: {err}")
 
 
 if __name__ == "__main__":

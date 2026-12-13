@@ -98,6 +98,7 @@ Place the downloaded CSV at `data/raw/koi_cumulative.csv`, then:
 .\.venv\Scripts\python.exe -m src.splits          # results/splits.json
 .\.venv\Scripts\python.exe -m src.run_cv          # search + CV: best_params.json, cv_*.csv
 .\.venv\Scripts\python.exe -m src.evaluate        # touches the test set: run ONCE
+.\.venv\Scripts\python.exe -m src.save_model      # trains and saves final XGBoost model
 .\.venv\Scripts\python.exe -m src.phase7_exp      # experiment B and naive-overlap files
 .\.venv\Scripts\python.exe -m src.phase8_exp      # group medians and error_analysis.md
 .\.venv\Scripts\python.exe -m pytest -v
@@ -116,4 +117,13 @@ A read-only viewer of `results/` (no retraining, no hardcoded numbers):
 
 ```
 .\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
+```
+
+### Demo
+
+The "Try the model (demo)" page allows users to enter values for 8 key features (period, duration, depth, radius, impact, SNR, temperature, and stellar radius) to get a prediction from the final model. It displays a mandatory banner stating that the score is NOT a discovery or validated planet. If fewer than 4 features are filled, it warns that the result is unreliable.
+
+The model used in the demo is created by:
+```
+.\.venv\Scripts\python.exe -m src.save_model
 ```
