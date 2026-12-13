@@ -138,6 +138,10 @@ def demo_page(st):
         ("koi_model_snr", "dimensionless"),
         ("koi_steff", "K"),
         ("koi_srad", "solar radii"),
+        ("koi_dikco_msky", "centroid offset, arcsec"),
+        ("koi_dicco_msky", "centroid offset, arcsec"),
+        ("koi_max_mult_ev", "dimensionless"),
+        ("koi_count", "count"),
     ]
 
     input_data = {}
@@ -158,6 +162,8 @@ def demo_page(st):
                     st.error(f"Invalid non-numeric input for {feat}: '{val_str}'")
                     has_error = True
 
+    st.caption("The strongest signals in this model are centroid and vetting diagnostics. Scores from only a few inputs can be far from the full model's score, because missing values are filled with training medians.")
+
     model_path = os.path.join("models", "xgb_final.joblib")
     meta_path = os.path.join("models", "xgb_final_meta.json")
 
@@ -176,7 +182,7 @@ def demo_page(st):
     n_filled = len(input_data)
     st.write(f"Filled features: {n_filled}/{len(all_features)}")
 
-    if n_filled < 4:
+    if n_filled < 8:
         st.warning("most features are missing and filled with training medians; the score is unreliable")
 
     if has_error:

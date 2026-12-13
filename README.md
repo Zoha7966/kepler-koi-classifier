@@ -1,5 +1,5 @@
 # Kepler KOI Classifier: CONFIRMED vs FALSE POSITIVE
-
+> Educational project: a careful application of standard methods to a public dataset. Not a discovery and not a novel method.
 A careful, reproducible application of standard classical-ML methods to a public dataset. This is **not** a discovery, **not** a novel method, and **not** deep learning. The value of the project is the methodology: a leakage audit, star-grouped splits, correct metrics, ablations, and honest limitations.
 
 ## Problem
@@ -127,3 +127,7 @@ The model used in the demo is created by:
 ```
 .\.venv\Scripts\python.exe -m src.save_model
 ```
+## Notes
+
+- Tests that read the raw table (for example `tests/test_splits.py`) need `data/raw/koi_cumulative.csv`, which is not committed. The dashboard and the other tests do not need it.
+- `models/xgb_final.joblib` was created with xgboost 3.2.0 and scikit-learn 1.9.1 (see `requirements.txt`). Only load model files you created yourself.
