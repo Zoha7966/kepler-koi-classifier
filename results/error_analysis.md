@@ -3,18 +3,18 @@ counts as k/n (FP 19/969, FN 18/550)
 ### Probability summary
 - **FN**: Median 0.095237, Range 0.003410 - 0.453780
 - **FP**: Median 0.924000, Range 0.587491 - 0.997208
-- **Errors with prob 0.3-0.7**: 6
+- **Errors with prob 0.3-0.7**: 6/37
 
 ### Group Medians
-Feature | FN Median | FP Median | Overall Median
---- | --- | --- | ---
-koi_model_snr | 25.0000 | 59.5000 | 46.1000
-koi_prad | 1.9850 | 4.1900 | 2.9900
-koi_depth | 367.3000 | 933.5000 | 758.9000
-koi_period | 9.6734 | 8.8085 | 9.0195
-koi_max_mult_ev | 22.4794 | 48.4520 | 40.5925
-koi_dikco_msky | 0.4430 | 0.2375 | 0.2800
-koi_count | 1.0000 | 1.0000 | 1.0000
+Feature | FN | FP | Correct TP | Correct TN
+--- | --- | --- | --- | ---
+koi_model_snr | 25.0000 (18/18) | 59.5000 (17/19) | 28.7000 (532/532) | 32.6000 (900/950)
+koi_prad | 1.9850 (18/18) | 4.1900 (17/19) | 2.1750 (532/532) | 10.5000 (900/950)
+koi_depth | 367.3000 (18/18) | 933.5000 (17/19) | 458.5500 (532/532) | 509.4000 (900/950)
+koi_period | 9.6734 (18/18) | 8.8085 (19/19) | 10.6724 (532/532) | 4.3274 (950/950)
+koi_max_mult_ev | 22.4794 (15/18) | 48.4520 (19/19) | 25.2814 (532/532) | 21.5700 (805/950)
+koi_dikco_msky | 0.4430 (15/18) | 0.2375 (18/19) | 0.3300 (532/532) | 1.7200 (841/950)
+koi_count | 1.0000 (18/18) | 1.0000 (19/19) | 2.0000 (532/532) | 1.0000 (950/950)
 
 ## My observations (Zoha)
 Descriptive only, from the 37 test errors (19 FP, 18 FN). Not tested causes. Group medians are from results/group_medians_test.csv.

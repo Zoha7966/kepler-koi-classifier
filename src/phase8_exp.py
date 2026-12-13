@@ -5,7 +5,7 @@ import sys
 import os
 
 # Add root to path
-sys.path.append('C:/ZOHA/VS_Code/exoplanet_classifier')
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data import load_labeled
 from src.models import get_pipeline
@@ -147,11 +147,11 @@ md_content = f"""counts as k/n (FP {n_fp}/{tot_neg}, FN {n_fn}/{tot_pos})
 {existing_obs}
 
 ## Limitations
-Descriptive only, from the 37 test errors (19 FP, 18 FN). Not tested causes.
-- 6/18 false negatives have koi_prad >= 10.
-- 18/18 false positives with a koi_dikco_msky value have it below 1 (one FP has it missing).
-- Errors are not limited to low signal: 7/19 FP have koi_model_snr > 100 and 6/19 have it < 20; FN split 6/18 above 100 and 7/18 below 10.
-- 3/18 FN have koi_max_mult_ev and koi_dikco_msky missing.
+- Labels come from NASA's own vetting process
+- Kepler data only
+- Small sample (37 errors)
+- No light-curve modelling
+- Single test split
 """
 
 with open('results/error_analysis.md', 'w') as f:
